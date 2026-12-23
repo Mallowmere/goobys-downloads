@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gooby's</title>
+<style>
+:root{--bg:#09090b;--card:#18181b;--line:#27272a;--text:#fafafa;--muted:#a1a1aa;--accent:#f5a524;--ok:#34d399}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+aside{position:fixed;inset:0 auto 0 0;width:250px;padding:16px 12px;border-right:1px solid var(--line);overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:16px;padding:0 10px 16px}
+.brand img{width:28px;height:28px;border-radius:6px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:500}
+nav a svg{width:20px;height:20px;flex:none;fill:none;stroke:#71717a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a:hover,nav a.on{background:var(--card);color:var(--accent)}
+nav a:hover svg,nav a.on svg{stroke:var(--accent)}
+.page{margin-left:250px;padding:20px 32px 40px}
+.wrap{max-width:1100px;margin:auto}
+.banner{background:#1b242e;border:1px solid #164e63;border-radius:12px;padding:14px 20px;color:var(--muted)}
+.banner strong{display:block;color:var(--text)}
+h1{font-size:30px;margin:28px 0 2px}
+h2{font-size:16px;margin:0;padding:16px 24px;border-bottom:1px solid var(--line)}
+p{margin:0 0 10px}.muted{color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:22px 0;scroll-margin-top:70px}
+.body{padding:20px 24px 14px}
+.btn{display:inline-block;background:var(--accent);color:#1c1200;border:0;border-radius:8px;padding:9px 16px;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+select{background:var(--line);color:var(--text);border:1px solid #3f3f46;border-radius:8px;padding:8px;max-width:100%}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:0 0 14px}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+dt{color:var(--muted);padding-right:32px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:var(--muted);margin:10px 0}
+iframe{width:100%;height:480px;border:0;border-radius:8px;margin-bottom:10px}
+#live:not(:empty){display:inline-block;color:var(--ok);background:#0c2a20;border-radius:8px;padding:3px 10px}
+#live.off:not(:empty){color:#f87171;background:#2c1212}
+footer{color:var(--muted)}
+[hidden]{display:none!important}
+:root[data-theme=light]{--bg:#f4f4f5;--card:#fff;--line:#e4e4e7;--text:#18181b;--muted:#52525b;--accent:#a15c00;--ok:#047857}
+[data-theme=light] .banner{background:#e0f2fe;border-color:#7dd3fc}
+[data-theme=light] .btn{color:#fff}
+[data-theme=light] #live:not(:empty){background:#d1fae5}
+[data-theme=light] #live.off:not(:empty){color:#b91c1c;background:#fee2e2}
+.ghost,input{background:var(--line);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit}
+.ghost{cursor:pointer}
+input{max-width:100%}input[type=number]{width:110px}
+select{border-color:var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:14px 10px}
+ul,ol{margin:0 0 10px;padding-left:20px}li{margin-bottom:4px}
+details{border-bottom:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+#players{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#players span{display:flex;gap:6px;align-items:center;background:var(--line);border-radius:8px;padding:4px 10px 4px 4px}
+#players img{width:24px;height:24px;border-radius:4px}
+.count{font-size:22px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+#shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:10px}
+#shots button{padding:0;border:0;background:none;cursor:zoom-in;color:var(--muted);font:inherit}
+#shots img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+dialog{border:0;padding:0;background:none;max-width:95vw}dialog img{display:block;max-width:95vw;max-height:90vh;border-radius:8px}
+dialog::backdrop{background:#000c}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+#totop{position:fixed;right:16px;bottom:16px;z-index:4}
+#menu{display:none}
+@media(max-width:760px){
+ aside{position:sticky;top:0;bottom:auto;width:auto;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:8px;z-index:2}
+ aside{max-height:100vh}
+ .brand{padding:4px 8px}
+ #menu{display:block;margin-left:auto}
+ aside:not(.open) nav,aside:not(.open) .tools{display:none}
+ section{scroll-margin-top:64px}
+ .page{margin:0;padding:14px}
+}
+</style>
+</head>
+<body id="top">
+<aside>
+  <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAXCAIAAABxgXNEAAAFQElEQVR4Xm1VW2wUVRj+/zOzs7M7s93SbreXbbfYFgKtUhBBQSIoFyXx8mB4AEwkmKIJagKBGH3xgRcVozEGwQfEBx8EDZiUEiBcjNFQHqQIpWXbsr3ubi/b7m53OzuXM+eY2bYIyP9w5p+ZnO9835///w56PAo8JhCAI4BAgBf+8sKDzyePDfHhrzi7kSAnKOpmQGd+4AzRBqCIFuLcSpzEBrA5sPsIj2BxgoDg1s0yjsWr6o2daxOyyOMp9/i0K5lzjWc9qZyYyZOcjrrJRQKUDVKWh4KOh7AIKLoRdInK5uaZd1+KvNqUFjwABEAorAaASUBkmYyY1nEgqew4tngi4xYEq8BxnhdBF4Fql+jdtm5yz4Z7a5bmtVvVqeHKQHM3JCGjgWZCNguGyYjiWVhmBjJ1XenReJJt3bDh5q2OaX2QcUCPR3VqyosCReGz+241WYqRdbsb44KkxNL00Cm1L1uvFpXoTJaLKyxOzrXeOLzt7tuvlV5IvJzIBQ6uP//0rlTnmO2WRuc0Ms68krUslL/Ztl6T/GtfONl6MXf85sa6rQe3r1jSUKWKim8oOnD0syPeosq2znRVWbKh8vRb6zQ6nPnxfe/hU3W/dJb/Vy/KcCorLN91NaXDgWOhaPEHe799T6cUbNo7lm+/1NZ64iSl7vJASXt/2fWofPlADyQ0YKI3pnqpAEjuYzHbBknCkV76+peNKd/aza+UHD/yg2mx1FQqEhlJRBJuf7koCvGJmGF7Qkqqq7PkZFvNFy3RA2er2oY1j3teIwDaHARC8mla8dy2fXt359Jpm3HF57985syL9uehLcHYaCSZJ6MZmJr2jST5sb66Z5eab3zdEMmALCUom+8JBM45ZHWyqJrV3+vpH8peO3913abV1QvDvmBoq5+vWh53OiPpAkag2LAMnEx789PSlt9r4zMxgTgdSwqDAYjOxJgUQMUwuT0xlun+p6fnTv/kRHp8XIvlFGqIVMe+6IqeGys4BxGxtGTmw9NVgxlNFDReGBgyOwGM88kc2jaAzJuKIzPp8b2f7HbLUnwoTkQ5TwVRpmjwUPON8PoOtJBSdMmwcVnatr3EwXEIiejIE8LB+jVLRI5UHwosVrO5gXa9Phy53SdJklugX1168nSflIhnEillx6rooZ3DbBL5tLBxacojhxh3AVgOL3QEump92p7lUcEUXD4zXMt9mb9HR9Orn2+SJCHaFb2nNU8Uv9mbqh/OLRpM+8AGt0JRtpdU6M01hmn5C5aAjkbbtqgc/uZaoOOumk/qUqlZr3a33xgeGrfiU9RfXVsVrlAVKRhUrZlcuWqCAv1/Ng91NLrivKbUAq7iLJji9ZcHn/n+o9pN5T+1XylaECcVQX3EY7f21Uxj+ST15XixhorhWtAVGVlfdP27ln7R4rGuumBIP/oX/fRKWOADNuQAUGRMqi3z1li/wbTp9/JeC6rzdpUltBQNS2o/URlzcU0n4ylxutm9OGBMXnOnYmJV2cCJePHHlxtkPmCjA+R4p6oohrlg+wp1UZH9c7c8psnvrEy2hMfyMSFLCRFBFDkiEA5gsxkTLQury/SLQsn+c09IbJBCZhbI0ejxKISgCCHNYgKZFNCt0aqVtfbBp4YaWU7Pz/YM5wiIYHPuV9gfQun+Cw1gDHOSKnTWrI0XsOYy583xdRGJQStlZcHOpmTYrRmMMEDKkAIxGRpIfr0TzOViKEw5J8wDPYg15/RzyhGQqTqrJCJw5twbzohxjsiAEVlMc5h6kNGjvP53iTje/8Cp82VBYHOaHo1/AQsymHyClyiVAAAAAElFTkSuQmCC" alt=""><span id="brand"></span><button class="ghost" id="menu" aria-expanded="false">Menu</button></div>
+  <nav><a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v8H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 16h6v4H4z"/></svg>Dashboard</a><a href="#news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>News</a><a href="#events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"/></svg>Events</a><a href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Modpack</a><a href="#guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9"/></svg>Install guide</a><a href="#mods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Mod list</a><a href="#info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01"/></svg>Server info</a><a href="#rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Rules</a><a href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Map</a><a href="#places"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 9h.01"/></svg>Places</a><a href="#tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/></svg>Calculator</a><a href="#gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg>Gallery</a><a href="#links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Links</a><a href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01"/></svg>FAQ</a><a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Contact</a></nav>
+  <div class="tools"><button class="ghost" id="theme"></button><button class="ghost" id="snowbtn"></button></div>
+</aside>
+<div class="page"><div class="wrap">
+<div class="banner" id="banner"><strong id="btitle"></strong><span id="btext"></span></div>
+<header>
+  <h1 id="name"></h1>
+  <p class="muted" id="tagline"></p>
+</header>
+<main>
+  <section id="news">
+    <h2>News</h2><div class="body">
+    <div id="newslist"></div>
+    </div>
+  </section>
+  <section id="events">
+    <h2>Upcoming events</h2><div class="body">
+    <div id="eventlist"></div>
+    </div>
+  </section>
+  <section id="download">
+    <h2>Download the modpack</h2><div class="body">
+    <div class="row"><a class="btn" id="latest" hidden>Download latest</a></div>
+    <div class="row" id="older" hidden>
+      <label for="versions">All versions</label>
+      <select id="versions"></select>
+      <a id="pick">Download selected</a>
+    </div>
+    <p class="muted" id="status">Loading versions…</p>
+    <pre id="notes"></pre>
+    <details id="history" hidden><summary>Changelog for all versions</summary><div id="log"></div></details></div>
+  </section>
+  <section id="guide">
+    <h2>How to install</h2><div class="body">
+    <ol id="steps"></ol>
+    </div>
+  </section>
+  <section id="mods">
+    <h2>Mod list</h2><div class="body">
+    <div class="row"><input id="modsearch" type="search" placeholder="Search mods" aria-label="Search mods"><span class="muted" id="modcount"></span></div>
+    <ul id="modlist"></ul>
+    </div>
+  </section>
+  <section id="info">
+    <h2>Server info</h2><div class="body">
+    <dl id="facts"></dl>
+    <div class="row"><button class="btn" id="copyip">Copy server address</button></div>
+    <p class="muted" id="live" aria-live="polite"></p>
+    <div id="players"></div>
+    <div class="row"><button class="ghost" id="refresh">Refresh status</button><span class="muted" id="checked"></span></div></div>
+  </section>
+  <section id="rules">
+    <h2>Server rules</h2><div class="body">
+    <ol id="rulelist"></ol>
+    </div>
+  </section>
+  <section id="map">
+    <h2>World map (BlueMap)</h2><div class="body">
+    <iframe id="frame" title="BlueMap" loading="lazy" hidden></iframe>
+    <div class="row"><button class="ghost" id="full" hidden>Fullscreen map</button></div>
+    <p id="maptext"></p></div>
+  </section>
+  <section id="places">
+    <h2>Notable places</h2><div class="body">
+    <div id="placelist"></div>
+    </div>
+  </section>
+  <section id="tools">
+    <h2>Nether portal calculator</h2><div class="body">
+    <div class="row"><select id="dim" aria-label="Where you are"><option value="over">I'm in the Overworld</option><option value="nether">I'm in the Nether</option></select>
+      <label>X <input type="number" id="cx" value="0"></label><label>Z <input type="number" id="cz" value="0"></label></div>
+    <p id="calc" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="gallery">
+    <h2>Screenshots</h2><div class="body">
+    <div id="shots"></div>
+    </div>
+  </section>
+  <section id="links"><h2>Links</h2><div class="body"><ul id="linklist"></ul></div></section>
+  <section id="faq">
+    <h2>FAQ</h2><div class="body">
+    <div id="faqlist"></div>
+    </div>
+  </section>
+  <section id="contact">
+    <h2>Contact me</h2><div class="body">
+    <p>Discord: <strong>@Broomalune</strong></p>
+    <p>Email: <a href="mailto:Broomalune@gmail.com">Broomalune@gmail.com</a></p>
+    <div class="row"><button class="btn" id="copydc">Copy Discord name</button></div></div>
+  </section>
+</main>
+<footer class="muted">Not affiliated with Mojang or Microsoft.</footer>
+</div></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<a class="btn" id="totop" href="#top" hidden>Back to top</a>
+<dialog id="viewer"><img id="big" alt=""></dialog>
+
+<script>
+// ===== EDIT THIS PART =====
+const CONFIG = {
+  name: "Gooby's",
+  tagline: "Everything you need to join and play.",
+  address: "mc.mallowtv.xyz",
+  minecraft: "1.21.1",          // e.g. 1.21.1
+  loader: "NeoForge",
+  rules: ["Be kind.", "No griefing."],
+  // Sections with an empty list stay hidden until you add something.
+  news: [
+    // { date: "2026-12-23", title: "New website", text: "More features added." },
+  ],
+  events: [
+    // { name: "New Year build contest", when: "2027-01-01T18:00:00-05:00", text: "Meet at spawn." },
+  ],
+  mods: [
+    // "Create", "Just Enough Items",
+  ],
+  places: [
+    // { name: "Spawn", x: 0, y: 64, z: 0 },
+  ],
+  gallery: [
+    // { src: "https://.../screenshot.png", caption: "Spawn town" },
+  ],
+  guide: [
+    "Install Prism Launcher or the Modrinth App and sign in with your Minecraft account.",
+    "Download the latest modpack from the Modpack section.",
+    "In the launcher, add a new instance and import the downloaded file.",
+    "Launch the game, choose Multiplayer, then Add Server.",
+    "Paste the server address from Server info and join."
+  ],
+  faq: [
+    { q: "Which Minecraft version do I need?", a: "1.21.1 with NeoForge. Importing the modpack should set this up for you." },
+    { q: "Can I join without the modpack?", a: "Use the modpack so your mods match the server." },
+    { q: "I found a bug. Who do I tell?", a: "Message @Broomalune on Discord or email Broomalune@gmail.com." }
+  ],
+  bluemap: "https://map.mallowtv.xyz",
+  repo: "Mallowmere/goobys-downloads",                          // "username/repo" (auto-detected on github.io)
+  announcement: {                    // set title to "" to hide
+    title: "Welcome!",
+    text: "Contact @Broomalune on Discord or Broomalune@gmail.com with any concerns or bugs."
+  },
+  links: [
+    // { label: "Discord server", url: "https://discord.gg/..." },
+  ]
+};
+// ===== STOP EDITING =====
+
+const $ = id => document.getElementById(id);
+document.title = $("name").textContent = CONFIG.name;
+$("tagline").textContent = CONFIG.tagline;
+$("brand").textContent = CONFIG.name;
+$("name").textContent = "Welcome to " + CONFIG.name + "!";
+$("btitle").textContent = CONFIG.announcement.title;
+$("btext").textContent = CONFIG.announcement.text;
+$("banner").hidden = !CONFIG.announcement.title;
+const tabs = [...document.querySelectorAll("nav a")];
+const mark = () => tabs.forEach(a => a.classList.toggle("on", a.hash === (location.hash || "#top")));
+addEventListener("hashchange", mark); mark();
+
+for (const [k, v] of [["Address", CONFIG.address], ["Minecraft", CONFIG.minecraft], ["Mod loader", CONFIG.loader]]) {
+  const dt = document.createElement("dt"), dd = document.createElement("dd");
+  dt.textContent = k; dd.textContent = v; $("facts").append(dt, dd);
+}
+
+function copier(button, text) {
+  const label = button.textContent;
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); button.textContent = "Copied!"; }
+    catch { button.textContent = text; }
+    setTimeout(() => button.textContent = label, 2000);
+  };
+}
+copier($("copyip"), CONFIG.address);
+copier($("copydc"), "Broomalune");
+
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const hide = id => $(id).hidden = document.querySelector(`nav a[href="#${id}"]`).hidden = true;
+
+// Lists
+const fill = (section, items, target, make) => {
+  if (!items.length) return hide(section);
+  for (const item of items) $(target).append(make(item));
+};
+fill("rules", CONFIG.rules, "rulelist", r => el("li", r));
+fill("guide", CONFIG.guide, "steps", g => el("li", g));
+fill("faq", CONFIG.faq, "faqlist", f => {
+  const d = el("details");
+  d.append(el("summary", f.q), el("p", f.a));
+  return d;
+});
+fill("news", [...CONFIG.news].sort((a, b) => b.date.localeCompare(a.date)), "newslist", n => {
+  const d = el("div");
+  d.append(el("strong", n.title), el("p", n.date, "muted"), el("p", n.text));
+  return d;
+});
+
+// Events with countdowns
+const events = CONFIG.events.map(e => ({ ...e, t: Date.parse(e.when) }))
+  .filter(e => e.t > Date.now() - 36e5).sort((a, b) => a.t - b.t);
+const clocks = [];
+fill("events", events, "eventlist", e => {
+  const row = el("div", undefined, "item"), info = el("div"), clock = el("span", "", "count");
+  info.append(el("strong", e.name), el("p", new Date(e.t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), "muted"), el("p", e.text || ""));
+  row.append(info, clock);
+  clocks.push([clock, e.t]);
+  return row;
+});
+function tick() {
+  for (const [node, t] of clocks) {
+    let n = Math.floor((t - Date.now()) / 1000);
+    node.textContent = n <= 0 ? "Happening now"
+      : `${Math.floor(n / 86400)}d ${Math.floor(n / 3600) % 24}h ${Math.floor(n / 60) % 60}m ${n % 60}s`;
+  }
+}
+tick(); setInterval(tick, 1000);
+
+// Mod list
+if (CONFIG.mods.length) {
+  const show = () => {
+    const q = $("modsearch").value.toLowerCase();
+    const found = CONFIG.mods.filter(m => m.toLowerCase().includes(q)).sort((a, b) => a.localeCompare(b));
+    $("modlist").replaceChildren(...found.map(m => el("li", m)));
+    $("modcount").textContent = `${found.length} of ${CONFIG.mods.length} mods`;
+  };
+  $("modsearch").oninput = show; show();
+} else hide("mods");
+
+// Places
+fill("places", CONFIG.places, "placelist", p => {
+  const row = el("div", undefined, "item"), btn = el("button", "Copy coordinates", "ghost");
+  const xyz = `${p.x} ${p.y} ${p.z}`;
+  row.append(el("strong", p.name), el("span", xyz, "muted"), btn);
+  copier(btn, xyz);
+  return row;
+});
+
+// Gallery
+fill("gallery", CONFIG.gallery, "shots", g => {
+  const b = el("button"), img = el("img");
+  img.src = g.src; img.alt = g.caption || "Server screenshot"; img.loading = "lazy";
+  b.append(img, el("span", g.caption || ""));
+  b.onclick = () => { $("big").src = g.src; $("big").alt = img.alt; $("viewer").showModal(); };
+  return b;
+});
+$("viewer").onclick = () => $("viewer").close();
+
+// Nether calculator
+function calc() {
+  const nether = $("dim").value === "nether";
+  const conv = v => Math.floor(nether ? v * 8 : v / 8);
+  $("calc").textContent = `Build the other portal in the ${nether ? "Overworld" : "Nether"} at X ${conv(+$("cx").value)}, Z ${conv(+$("cz").value)}.`;
+}
+$("dim").onchange = $("cx").oninput = $("cz").oninput = calc; calc();
+
+if (CONFIG.bluemap) {
+  const a = document.createElement("a");
+  a.href = CONFIG.bluemap; a.textContent = "Open the full map";
+  $("maptext").append(a);
+  // Browsers block http maps inside https pages, so only embed when safe
+  if (CONFIG.bluemap.startsWith("https:") || location.protocol !== "https:") {
+    $("frame").src = CONFIG.bluemap; $("frame").hidden = false;
+  }
+} else $("maptext").textContent = "Map link coming soon.";
+
+if (!CONFIG.links.length) hide("links");
+for (const l of CONFIG.links) {
+  const li = document.createElement("li"), a = document.createElement("a");
+  a.href = l.url; a.textContent = l.label; li.append(a); $("linklist").append(li);
+}
+
+async function loadStatus() {
+  try {
+    const res = await fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(CONFIG.address));
+    if (!res.ok) throw new Error(res.status);
+    const st = await res.json();
+    $("live").classList.toggle("off", !st.online);
+    $("live").textContent = st.online
+      ? `Online now: ${st.players?.online ?? "?"} / ${st.players?.max ?? "?"} players`
+      : "Server appears to be offline.";
+    $("players").replaceChildren(...(st.players?.list || []).map(p => {
+      const chip = el("span"), img = el("img");
+      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(p.uuid || p.name) + "/48"; img.alt = "";
+      chip.append(img, p.name);
+      return chip;
+    }));
+    $("checked").textContent = "Checked " + new Date().toLocaleTimeString([], { timeStyle: "short" });
+  } catch {
+    $("checked").textContent = "Couldn't check the status right now.";
+  }
+}
+$("refresh").onclick = loadStatus;
+loadStatus(); setInterval(loadStatus, 5 * 60 * 1000);
+
+async function loadPacks() {
+  let repo = CONFIG.repo;
+  if (!repo && location.hostname.endsWith(".github.io")) {
+    const user = location.hostname.split(".")[0];
+    const first = location.pathname.split("/")[1];
+    repo = user + "/" + (first && !first.includes(".") ? first : location.hostname);
+  }
+  if (!repo) { $("status").textContent = "Downloads coming soon."; return; }
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`);
+    if (!res.ok) throw new Error(res.status);
+    const packs = (await res.json())
+      .filter(r => !r.draft && !r.prerelease)
+      .map(r => ({ r, file: r.assets.find(a => /\.(mrpack|zip)$/i.test(a.name)) }))
+      .filter(p => p.file)
+      .sort((a, b) => b.r.published_at.localeCompare(a.r.published_at));
+    if (!packs.length) { $("status").textContent = "No modpack uploaded yet."; return; }
+
+    packs.forEach((p, i) => $("versions").add(new Option(p.r.tag_name + (i ? "" : " (latest)"), i)));
+    const show = () => {
+      const p = packs[$("versions").value];
+      $("pick").href = p.file.browser_download_url;
+      $("notes").textContent = p.r.body || "";
+      $("status").textContent = `${p.file.name} · ${(p.file.size / 1048576).toFixed(1)} MB · released ${new Date(p.r.published_at).toLocaleDateString()}`;
+    };
+    $("versions").onchange = show;
+    for (const p of packs) $("log").append(el("strong", p.r.tag_name), el("pre", p.r.body || "No notes."));
+    $("history").hidden = false;
+    $("latest").href = packs[0].file.browser_download_url;
+    $("latest").textContent = "Download latest (" + packs[0].r.tag_name + ")";
+    $("latest").hidden = $("older").hidden = false;
+    show();
+  } catch {
+    $("status").textContent = "Couldn't load the version list. ";
+    const a = document.createElement("a");
+    a.href = `https://github.com/${repo}/releases`; a.textContent = "Get it on GitHub";
+    $("status").append(a);
+  }
+}
+loadPacks();
+
+// Saved preferences (storage can be blocked, so fail quietly)
+const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("theme").textContent = t === "light" ? "Dark mode" : "Light mode";
+}
+setTheme(load("theme") || "dark");
+$("theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  setTheme(t); save("theme", t);
+};
+
+// Snow: on by default from Dec 1 to Jan 5, unless the visitor prefers less motion
+const today = new Date();
+const holiday = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 5);
+let snowing = load("snow") ? load("snow") === "on"
+  : holiday && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = $("snow"), cx = cv.getContext("2d");
+const flakes = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2 }));
+let frame;
+function draw() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  cx.fillStyle = document.documentElement.dataset.theme === "light" ? "#7dd3fc" : "#ffffffaa";
+  for (const f of flakes) {
+    f.y = (f.y + f.r * 0.0006) % 1;
+    cx.fillRect(f.x * cv.width, f.y * cv.height, f.r * 1.5, f.r * 1.5); // square, blocky flakes
+  }
+  frame = requestAnimationFrame(draw);
+}
+function setSnow() {
+  cancelAnimationFrame(frame);
+  cv.hidden = !snowing;
+  if (snowing) draw();
+  $("snowbtn").textContent = snowing ? "Stop snow" : "Let it snow";
+}
+$("snowbtn").onclick = () => { snowing = !snowing; save("snow", snowing ? "on" : "off"); setSnow(); };
+setSnow();
+
+// Mobile menu
+const side = document.querySelector("aside");
+const setMenu = open => { side.classList.toggle("open", open); $("menu").setAttribute("aria-expanded", open); };
+$("menu").onclick = () => setMenu(!side.classList.contains("open"));
+tabs.forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+// Highlight the section being read, and show "Back to top"
+addEventListener("scroll", () => {
+  let current = "#top";
+  for (const sec of document.querySelectorAll("main section:not([hidden])"))
+    if (sec.getBoundingClientRect().top < 120) current = "#" + sec.id;
+  tabs.forEach(a => a.classList.toggle("on", a.hash === current));
+  $("totop").hidden = scrollY < 600;
+}, { passive: true });
+
+// Fullscreen map
+if (!$("frame").hidden && $("frame").requestFullscreen) {
+  $("frame").allowFullscreen = true;
+  $("full").hidden = false;
+  $("full").onclick = () => $("frame").requestFullscreen();
+}
+</script>
+</body>
+</html>
