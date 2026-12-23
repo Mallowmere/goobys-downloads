@@ -372,7 +372,7 @@ async function loadStatus() {
       : "Server appears to be offline.";
     $("players").replaceChildren(...(st.players?.list || []).map(p => {
       const chip = el("span"), img = el("img");
-      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(p.uuid || p.name) + "/48"; img.alt = "";
+      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(p.name) + "/48"; img.alt = "";
       chip.append(img, p.name);
       return chip;
     }));
