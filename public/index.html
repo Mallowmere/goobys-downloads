@@ -363,7 +363,7 @@ for (const l of CONFIG.links) {
 
 async function loadStatus() {
   try {
-    const res = await fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(CONFIG.address));
+    const res = await fetch("https://api.mcstatus.io/v2/status/java/" + encodeURIComponent(CONFIG.address));
     if (!res.ok) throw new Error(res.status);
     const st = await res.json();
     $("live").classList.toggle("off", !st.online);
@@ -372,17 +372,17 @@ async function loadStatus() {
       : "Server appears to be offline.";
     $("players").replaceChildren(...(st.players?.list || []).map(p => {
       const chip = el("span"), img = el("img");
-      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(p.name) + "/48"; img.alt = "";
-      chip.append(img, p.name);
+      img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(p.name_clean) + "/48"; img.alt = "";
+      chip.append(img, p.name_clean);
       return chip;
     }));
-    $("checked").textContent = "Checked " + new Date().toLocaleTimeString([], { timeStyle: "short" });
+    $("checked").textContent = "Server checked at " + new Date(st.retrieved_at).toLocaleTimeString([], { timeStyle: "medium" });
   } catch {
     $("checked").textContent = "Couldn't check the status right now.";
   }
 }
 $("refresh").onclick = loadStatus;
-loadStatus(); setInterval(loadStatus, 5 * 60 * 1000);
+loadStatus(); setInterval(loadStatus, 60 * 1000);
 
 async function loadPacks() {
   let repo = CONFIG.repo;
