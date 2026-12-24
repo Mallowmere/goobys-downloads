@@ -361,7 +361,12 @@ for (const l of CONFIG.links) {
   a.href = l.url; a.textContent = l.label; li.append(a); $("linklist").append(li);
 }
 
+let lastChecked;
 async function loadStatus() {
+  $("refresh").disabled = true;
+  $("refresh").textContent = "Checking…";
+  // Short pause so a click is always visible
+  await new Promise(done => setTimeout(done, 600));
   try {
     const res = await fetch("https://api.mcstatus.io/v2/status/java/" + encodeURIComponent(CONFIG.address));
     if (!res.ok) throw new Error(res.status);
@@ -376,9 +381,17 @@ async function loadStatus() {
       chip.append(img, p.name_clean);
       return chip;
     }));
-    $("checked").textContent = "Server checked at " + new Date(st.retrieved_at).toLocaleTimeString([], { timeStyle: "medium" });
+    const at = new Date(st.retrieved_at).toLocaleTimeString([], { timeStyle: "medium" });
+    const wait = Math.max(1, Math.ceil((st.expires_at - Date.now()) / 1000) || 60);
+    $("checked").textContent = st.retrieved_at === lastChecked
+      ? `No newer result yet (last check ${at}). Try again in ${wait}s.`
+      : "Server checked at " + at;
+    lastChecked = st.retrieved_at;
   } catch {
     $("checked").textContent = "Couldn't check the status right now.";
+  } finally {
+    $("refresh").disabled = false;
+    $("refresh").textContent = "Refresh status";
   }
 }
 $("refresh").onclick = loadStatus;
